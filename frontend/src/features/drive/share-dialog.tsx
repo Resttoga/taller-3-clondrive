@@ -169,9 +169,6 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
             <h2 id="share-dialog-title" className="truncate text-xl font-normal text-foreground">
               Compartir &ldquo;{name}&rdquo;
             </h2>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Comparte este {isFile ? 'archivo' : 'directorio'} con usuarios registrados mediante su nombre de usuario.
-            </p>
           </div>
           <div className="flex items-center gap-1">
             <button
