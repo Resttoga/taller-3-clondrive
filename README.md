@@ -17,7 +17,6 @@ Crear un `.env` en la raíz del proyecto con las credenciales de localstack.
 
 ```bash
 docker compose up -d --build
-# {"status":"ok","checks":{"database":"ok","s3":"ok","sqs":"ok"}}
 ```
 
 `docker compose logs -f backend` muestra los logs de la API.
