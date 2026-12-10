@@ -1,25 +1,22 @@
 # Clon Drive — Taller 2 Cloud Computing
+## Servicios
 
-Documentación de arquitectura:
-[sistema](docs/ARQUITECTURA-SISTEMA.md) (contenedores, S3/SQS, flujos) y
-[software](docs/ARQUITECTURA-SOFTWARE.md) (módulos, capas, modelo de datos, permisos).
-
-## Servicios (`docker-compose.yml`)
-
-| Servicio | Rol | Puerto |
+| Servicio |
 |---|---|---|
-| `localstack` | AWS simulado: S3 guarda los archivos, SQS encola las cargas | 4566 |
-| `terraform` | Crea el bucket y las colas en LocalStack y termina | — |
-| `postgres` | Usuarios, carpetas, metadatos de archivos y permisos | 5432 |
-| `backend` | API NestJS; aplica las migraciones de la BD al arrancar | 3000 |
+| `localstack` |
+| `terraform` | 
+| `postgres` | 
+| `backend` | 
 
 ## Levantar todo
 
-Crear un `.env` en la raíz del repo con las credenciales dada por los contribuidores.
+Crear un `.env` en la raíz del proyecto con las credenciales de localstack.
+
+```LOCALSTACK_AUTH_TOKEN= token aqui```
+
 
 ```bash
 docker compose up -d --build
-curl http://localhost:3000/health
 # {"status":"ok","checks":{"database":"ok","s3":"ok","sqs":"ok"}}
 ```
 
@@ -31,40 +28,6 @@ direcciones internas de Docker. `WORKER_DELAY_MS` controla la pausa del worker
 para la demo; usa `WORKER_ENABLED=false` en `backend/.env` si quieres dejar los
 mensajes pendientes en SQS para inspeccionarlos. Después de cambiar estas
 variables, recrea el backend con `docker compose up -d --force-recreate backend`.
-
-## Desarrollar el backend fuera de Docker
-
-```bash
-docker compose up -d localstack terraform postgres
-cd backend          # requiere backend/.env 
-npm install
-npm run start:dev
-```
-
-Al ejecutar el backend fuera de Docker, asegúrate de cargar las variables de
-`backend/.env` en el proceso; allí `localhost` es correcto para PostgreSQL y
-LocalStack.
-
-
-## Estructura del backend
-
-```
-backend/src/
-├── main.ts                 arranque (CORS, validación, puerto)
-├── app.module.ts           solo importa módulos
-├── config/                 env.ts: única lectura de variables de entorno
-├── common/                 decoradores, DTO y utilidades compartidas
-├── database/               TypeORM: entidades, migraciones, data-source (CLI)
-├── infrastructure/
-│   └── storage/            clientes S3/SQS, StorageService y claves de objetos
-└── modules/
-    ├── auth/  users/  access/  folders/  files/
-    ├── shares/  drive/  uploads/  health/
-```
-
-Cada carpeta de `modules/` tiene su `*.module.ts`; los módulos solo dependen de
-`common`, `config`, `database`, `infrastructure` y, cuando necesitan permisos,
-de `access`. `uploads` contiene el worker que consume la cola SQS.
 
 ## Base de datos
 
