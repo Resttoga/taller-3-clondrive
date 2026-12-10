@@ -1,10 +1,10 @@
-  import { ChevronLeft, ChevronRight } from 'lucide-react'
+  import { ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useNewFolderAction } from '@/components/layout/use-new-folder-action'
 import { Button } from '@/components/ui/button'
 import { StatusState } from '@/components/ui/status-state'
-import { DriveExplorer, AccessBadge } from '@/features/drive/drive-explorer'
+import { DriveExplorer } from '@/features/drive/drive-explorer'
 import { useDriveOperations } from '@/features/drive/drive-operations'
 import { ExplorerError, ExplorerLoading } from '@/features/drive/explorer-states'
 import type { ExplorerItem } from '@/features/drive/explorer-types'
@@ -75,11 +75,8 @@ function DriveDirectory({ folderId, createRequested }: { folderId?: string; crea
     <div className="mb-3 flex min-h-12 flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         {data.folder
-          ? <div className="flex items-center gap-3"><Breadcrumbs items={data.breadcrumb} access={data.access} onNavigate={goToCrumb} onRoot={() => navigate(sharedContext ? '/drive/shared' : '/drive')} />{data.access !== 'OWNER' && <AccessBadge access={data.access} />}</div>
+          ? <div className="flex items-center gap-3"><Breadcrumbs items={data.breadcrumb} access={data.access} onNavigate={goToCrumb} onRoot={() => navigate(sharedContext ? '/drive/shared' : '/drive')} />{data.access !== 'OWNER'}</div>
           : <h1 className="truncate text-xl font-normal text-foreground md:text-2xl">Mi unidad</h1>}
-      </div>
-      <div className="flex items-center gap-2">
-        {folderId && <Button className="rounded-full" variant="ghost" onClick={() => navigate(-1)}><ChevronLeft className="size-4" />Volver</Button>}
       </div>
     </div>
 

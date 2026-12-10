@@ -1,14 +1,28 @@
 import { useQuery } from '@tanstack/react-query'
-import { HelpCircle, LoaderCircle, Trash2, User as UserIcon, X } from 'lucide-react'
-import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { Check, HelpCircle, LoaderCircle, Trash2, User as UserIcon, X } from 'lucide-react'
+import {
+  type ChangeEvent,
+  type FormEvent,
+  type KeyboardEvent,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { queryKeys } from '@/app/query-keys'
 import { Button } from '@/components/ui/button'
 import type { ExplorerItem } from '@/features/drive/explorer-types'
 import type { OperationNotice } from '@/features/drive/operation-feedback'
+import { cn } from '@/lib/utils'
 import { ApiError } from '@/services/api/errors'
 import { sharesApi } from '@/services/api/shares'
 import { usersApi } from '@/services/api/users'
 import type { SharePermission, User } from '@/types/api'
+
+const PERMISSION_OPTIONS: Array<{ value: SharePermission; label: string }> = [
+  { value: 'READ', label: 'Lector' },
+  { value: 'EDIT', label: 'Editor' },
+]
 
 interface ShareDialogProps {
   item: ExplorerItem
@@ -29,7 +43,6 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Consulta de usuarios con acceso actual mediante TanStack Query
   const {
     data: shares = [],
     isLoading: loadingShares,
@@ -39,7 +52,6 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
     queryFn: ({ signal }) => sharesApi.list(target, signal),
   })
 
-  // Autocompletado de usuarios
   const [suggestions, setSuggestions] = useState<User[]>([])
   const [loadingSuggestions, setLoadingSuggestions] = useState(false)
   const [showSuggestions, setShowSuggestions] = useState(false)
@@ -185,7 +197,6 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
 
         {/* Formulario */}
         <form className="mt-5 space-y-4" onSubmit={handleSubmit} noValidate>
-          {/* Caja con borde azul estilo Google Drive */}
           <div className="relative rounded-2xl border-2 border-primary bg-background p-3 transition-colors">
             <label
               htmlFor="share-username-input"
@@ -211,17 +222,13 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
                 <LoaderCircle className="size-4 animate-spin text-muted-foreground" />
               )}
 
-              {/* Selector de rol */}
-              <select
-                className="h-8 rounded-lg border bg-secondary px-2 text-xs font-medium text-foreground outline-none hover:bg-accent"
+              {/* Selector de rol con estilo de Código 1 */}
+              <PermissionSelect
                 value={permission}
-                onChange={(event) => setPermission(event.target.value as SharePermission)}
+                onChange={setPermission}
                 disabled={submitting}
-                aria-label="Permiso a otorgar"
-              >
-                <option value="READ">Lector</option>
-                <option value="EDIT">Editor</option>
-              </select>
+                ariaLabel="Permiso a otorgar"
+              />
             </div>
 
             {/* Menú flotante de autocompletado */}
@@ -259,8 +266,9 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
               Personas con acceso
             </h3>
 
-            <div className="mt-2.5 max-h-40 space-y-2 overflow-y-auto pr-1">
-              {/* Propietario (usuario actual) */}
+            {/* Nota: se quitó overflow-y-auto o se debe cuidar que el menú no quede recortado si hay pocos elementos */}
+            <div className="mt-2.5 space-y-2 pr-1">
+              {/* Propietario */}
               <div className="flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-muted/40">
                 <div className="flex min-w-0 items-center gap-3">
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-[#0b57d0] text-xs font-medium uppercase text-white">
@@ -298,16 +306,11 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
                     </div>
 
                     <div className="flex items-center gap-1">
-                      <select
-                        className="h-8 rounded-lg border bg-secondary px-2 text-xs font-medium text-foreground outline-none hover:bg-accent"
+                      <PermissionSelect
                         value={share.permission}
-                        onChange={(event) =>
-                          handleUpdateShare(share.id, event.target.value as SharePermission)
-                        }
-                      >
-                        <option value="READ">Lector</option>
-                        <option value="EDIT">Editor</option>
-                      </select>
+                        onChange={(nextPerm) => handleUpdateShare(share.id, nextPerm)}
+                        ariaLabel={`Permiso de ${share.username}`}
+                      />
 
                       <Button
                         type="button"
@@ -329,7 +332,6 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
 
           {/* Pie de diálogo */}
           <div className="flex items-center justify-end border-t pt-4">
-
             <div className="flex items-center gap-2">
               <Button
                 type="button"
@@ -352,6 +354,118 @@ export function ShareDialog({ item, onClose, onNotice }: ShareDialogProps) {
           </div>
         </form>
       </div>
+    </div>
+  )
+}
+
+// Menú desplegable con el mismo estilo visual y accesible del FilterMenu (Código 1)
+function PermissionSelect({
+  value,
+  onChange,
+  disabled = false,
+  ariaLabel,
+}: {
+  value: SharePermission
+  onChange: (value: SharePermission) => void
+  disabled?: boolean
+  ariaLabel: string
+}) {
+  const [open, setOpen] = useState(false)
+  const rootRef = useRef<HTMLDivElement>(null)
+  const menuRef = useRef<HTMLDivElement>(null)
+  const triggerRef = useRef<HTMLButtonElement>(null)
+
+  const selected =
+    PERMISSION_OPTIONS.find((option) => option.value === value) ?? PERMISSION_OPTIONS[0]
+
+  useEffect(() => {
+    if (!open) return
+    const closeOutside = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    const items = menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]')
+    const initial =
+      menuRef.current?.querySelector<HTMLElement>('[aria-checked="true"]') ?? items?.[0]
+    initial?.focus()
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [open])
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      event.stopPropagation() // Evita cerrar el modal completo al cerrar solo el menú
+      setOpen(false)
+      triggerRef.current?.focus()
+      return
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    event.preventDefault()
+    const items = Array.from(
+      menuRef.current?.querySelectorAll<HTMLElement>('[role="menuitemradio"]') ?? [],
+    )
+    const index = items.indexOf(document.activeElement as HTMLElement)
+    const next =
+      event.key === 'ArrowDown'
+        ? (index + 1) % items.length
+        : (index - 1 + items.length) % items.length
+    items[next]?.focus()
+  }
+
+  function choose(next: SharePermission) {
+    setOpen(false)
+    if (next !== value) onChange(next)
+    triggerRef.current?.focus()
+  }
+
+  return (
+    <div ref={rootRef} className="relative shrink-0" onKeyDown={handleKeyDown}>
+      <div className="flex h-9 items-center rounded-lg border border-[#747775] bg-card text-sm transition-colors hover:bg-muted dark:border-border">
+        <button
+          ref={triggerRef}
+          type="button"
+          disabled={disabled}
+          className="flex h-full items-center gap-2 rounded-lg px-3 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+          onClick={() => setOpen((current) => !current)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`${ariaLabel}: ${selected.label}`}
+        >
+          <span>{selected.label}</span>
+          <svg viewBox="0 0 10 5" className="ml-1 h-1.5 w-2.5 fill-current" aria-hidden="true">
+            <path d="M0 0h10L5 5z" />
+          </svg>
+        </button>
+      </div>
+
+      {open && (
+        <div
+          ref={menuRef}
+          role="menu"
+          aria-label={ariaLabel}
+          className="absolute right-0 top-11 z-40 min-w-44 overflow-y-auto rounded-lg border bg-card py-2 shadow-[0_4px_16px_rgba(60,64,67,0.28)]"
+        >
+          {PERMISSION_OPTIONS.map((option) => {
+            const active = option.value === value
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="menuitemradio"
+                aria-checked={active}
+                className={cn(
+                  'flex h-11 w-full items-center gap-4 px-5 text-left text-sm outline-none transition-colors hover:bg-muted focus-visible:bg-muted',
+                  active && 'bg-accent/60',
+                )}
+                onClick={() => choose(option.value)}
+              >
+                <span className="flex-1">{option.label}</span>
+                {active && <Check className="size-4 shrink-0" />}
+              </button>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

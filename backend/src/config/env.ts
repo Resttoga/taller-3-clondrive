@@ -16,7 +16,6 @@ export const env = {
     .filter(Boolean),
   databaseUrl:
     process.env.DATABASE_URL ?? 'postgresql://drive:drive@localhost:5432/drive',
-  // Sin JWT_SECRET se usa un secreto de desarrollo (AuthModule lo advierte).
   jwtSecret: process.env.JWT_SECRET,
   aws: {
     region: process.env.AWS_REGION ?? 'us-east-1',
@@ -31,7 +30,6 @@ export const env = {
   maxUploadMb: toNumber(process.env.MAX_UPLOAD_MB, 500),
   worker: {
     enabled: process.env.WORKER_ENABLED !== 'false',
-    // Pausa durante el procesamiento, para que PROCESSING dure más en una demo.
     delayMs: toNumber(process.env.WORKER_DELAY_MS, 0),
   },
 };

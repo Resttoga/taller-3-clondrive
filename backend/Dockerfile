@@ -6,7 +6,7 @@ RUN npm ci
 COPY . .
 RUN npm run build && npm prune --omit=dev
 
-# --- Etapa 2: imagen final, solo lo necesario para ejecutar ---
+# --- Etapa 2: imagen final ---
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production

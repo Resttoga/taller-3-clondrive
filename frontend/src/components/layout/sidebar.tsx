@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { FileUp, FolderPlus, HardDrive, Plus, Share2, X } from 'lucide-react'
+import { FileUp, FolderPlus, Server, Plus, Share2, X } from 'lucide-react'
 import { type ChangeEvent, useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { queryKeys } from '@/app/query-keys'
@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils'
 import type { DriveListing } from '@/types/api'
 
 const links = [
-  { to: '/drive', label: 'Mi unidad', icon: HardDrive, end: true },
+  { to: '/drive', label: 'Mi unidad', icon: Server, end: true },
   { to: '/drive/shared', label: 'Compartido conmigo', icon: Share2, end: false },
 ]
 
