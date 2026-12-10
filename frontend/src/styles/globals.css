@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  font-family: Roboto, Arial, sans-serif;
+  color-scheme: light;
+  --background: #f8fafd;
+  --foreground: #1f1f1f;
+  --card: #ffffff;
+  --card-foreground: #1f1f1f;
+  --primary: #0b57d0;
+  --primary-foreground: #ffffff;
+  --secondary: #e9eef6;
+  --secondary-foreground: #1f1f1f;
+  --muted: #f1f3f4;
+  --muted-foreground: #5f6368;
+  --accent: #c2e7ff;
+  --accent-foreground: #001d35;
+  --destructive: #b3261e;
+  --border: #dfe3e7;
+  --input: #c4c7c5;
+  --ring: #0b57d0;
+  --radius: 0.875rem;
+  --drive-surface: #ffffff;
+  --drive-search: #e9eef6;
+  --drive-hover: #e2e7ef;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #111318;
+  --foreground: #e3e3e3;
+  --card: #1b1d22;
+  --card-foreground: #e3e3e3;
+  --primary: #a8c7fa;
+  --primary-foreground: #062e6f;
+  --secondary: #282a2f;
+  --secondary-foreground: #e3e3e3;
+  --muted: #25272c;
+  --muted-foreground: #c4c7c5;
+  --accent: #004a77;
+  --accent-foreground: #c2e7ff;
+  --destructive: #f2b8b5;
+  --border: #444746;
+  --input: #5f6368;
+  --ring: #a8c7fa;
+  --drive-surface: #1b1d22;
+  --drive-search: #282a2f;
+  --drive-hover: #33363b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+* { border-color: var(--border); }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--background); color: var(--foreground); }
+button, a { -webkit-tap-highlight-color: transparent; }
+summary::-webkit-details-marker { display: none; }
