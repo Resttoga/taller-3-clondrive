@@ -12,7 +12,9 @@
 
 Crear un `.env` en la raíz del proyecto con las credenciales de localstack.
 
-```LOCALSTACK_AUTH_TOKEN= token aqui```
+```
+LOCALSTACK_AUTH_TOKEN= token aqui
+```
 
 
 ```bash
